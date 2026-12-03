@@ -1,0 +1,24 @@
+# ===== 上游代码（本地 clone，不入库；版本记录见 README）=====
+/hermes-agent/
+/hermes-webui/
+
+# ===== 运行时数据（含密钥/数据库/用户数据，绝不入库）=====
+/runtime/
+/hermes-agent/.git/
+
+# ===== 旧仓库骨架（内容已迁移到顶层 docs/deploy，嵌套 .git 须排除）=====
+/arkon-repo/
+
+# ===== 工具与临时目录 =====
+/.tools/
+/.hermes-dev/
+/.screenshots/
+/.trae/
+__pycache__/
+*.pyc
+*.log
+
+# ===== 密钥与环境 =====
+.env
+**/.env
+*.key

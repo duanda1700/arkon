@@ -1,0 +1,13 @@
+services:
+  dashboard:
+    image: nousresearch/hermes-agent:stable
+    container_name: arkon-dashboard
+    restart: unless-stopped
+    network_mode: host
+    volumes:
+      - ./data:/opt/data
+    environment:
+      - HERMES_UID=10000
+      - HERMES_GID=10000
+      - HERMES_HOME=/opt/data
+    command: ["dashboard", "--host", "127.0.0.1", "--no-open"]

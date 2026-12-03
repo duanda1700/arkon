@@ -1,0 +1,70 @@
+# Hermes WebUI — Windows Docker Desktop 适配版
+#
+# 由 compose.webui.yml 改编：将 /opt/arkon 数据目录换成 Windows 本地路径。
+#
+# Usage:
+#   cd D:\Arkon\deploy
+#   docker compose -f compose.webui.windows.yml up -d
+#
+services:
+  hermes-webui:
+    # ArKon 补丁镜像：官方镜像 + MCP 平台管理页（见 ../webui-patch/Dockerfile）
+    build:
+      context: ../webui-patch
+      dockerfile: Dockerfile
+    image: arkon-webui:arkon-patched
+    container_name: arkon-webui
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:8787:8787"
+    volumes:
+      - ../runtime/data:/home/hermeswebui/.hermes
+      - ../runtime/workspace:/workspace
+      # hermes-agent 源码：WebUI 需要它提供 skills、模型自动检测等功能
+      - ../hermes-agent:/home/hermeswebui/.hermes/hermes-agent
+    environment:
+      - WANTED_UID=10000
+      - WANTED_GID=10000
+      - HERMES_HOME=/home/hermeswebui/.hermes
+      - HERMES_WEBUI_HOST=0.0.0.0
+      - HERMES_WEBUI_PORT=8787
+      - HERMES_WEBUI_STATE_DIR=/home/hermeswebui/.hermes/webui
+      - HERMES_WEBUI_DEFAULT_WORKSPACE=/workspace
+      # ArKon MCP 平台：控制面代理目标与网关管理 token
+      - ARKON_GATEWAY_URL=http://arkon-mcp-gateway:9200
+      - ARKON_GATEWAY_ADMIN_TOKEN=rwh8sjpxvb23mel4zyau0nk75tigfq1c
+      # ArKon M7c：群聊 turn 执行闭环（启用 hosted room driver worker loop）
+      - ARKON_ROOM_EXECUTION=1
+      # ArKon M8a：QwenCode 异构成员运行时（OpenAI 兼容端点，默认同企业 vLLM；
+      # vLLM 上线后与 config.yaml 一起替换）
+      - ARKON_QWEN_BASE_URL=http://host.docker.internal:8000/v1
+      - ARKON_QWEN_API_KEY=sk-vllm-placeholder
+      - ARKON_QWEN_MODEL=PLACEHOLDER-MODEL
+      # ArKon：Python 3.14 构建包走本地镜像（.hermes 挂载卷内），避免 init 每次重建
+      # 都从 GitHub 下载（国内网络 TLS 握手经常失败导致重启循环）。uv 会请求
+      # {mirror}/20261124/cpython-3.14.10+20261124-...tar.gz；网络恢复后 uv 仍优先
+      # 使用已安装的缓存，此变量仅作下载兜底。
+      - UV_PYTHON_INSTALL_MIRROR=file:///home/hermeswebui/.hermes/uvmirror
+      # ArKon：PyPI 走清华镜像（国内网络直连 pypi.org 经常超时导致 init 失败重启循环）
+      - UV_DEFAULT_INDEX=https://pypi.tuna.tsinghua.edu.cn/simple
+      - UV_INDEX_URL=https://pypi.tuna.tsinghua.edu.cn/simple
+      - PIP_INDEX_URL=https://pypi.tuna.tsinghua.edu.cn/simple
+
+  # ArKon MCP 统管网关（M1）：数据面 /mcp + 控制面 /api/gateway
+  arkon-mcp-gateway:
+    build: ./gateway
+    container_name: arkon-mcp-gateway
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:9200:9200"
+    volumes:
+      - ../runtime/gateway:/data
+    environment:
+      - ARKON_GATEWAY_DB=/data/gateway.db
+      - ARKON_GATEWAY_AUDIT_DB=/data/audit.db
+      - ARKON_GATEWAY_KEYFILE=/data/master.key
+      # 生产必须设置；为空时控制面无鉴权（仅本机/容器网络，开发模式）
+      - ARKON_GATEWAY_ADMIN_TOKEN=rwh8sjpxvb23mel4zyau0nk75tigfq1c
+      - ARKON_GATEWAY_MASTER_KEY=${ARKON_GATEWAY_MASTER_KEY:-}
+      # 限流：每 (profile, server) 每分钟最大工具调用次数；0 = 不限流
+      - ARKON_GATEWAY_RATE_LIMIT=${ARKON_GATEWAY_RATE_LIMIT:-0}

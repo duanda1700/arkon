@@ -1,0 +1,18 @@
+services:
+  hermes-webui:
+    image: ghcr.io/nesquena/hermes-webui:latest
+    container_name: arkon-webui
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:8787:8787"
+    volumes:
+      - /opt/arkon/data:/home/hermeswebui/.hermes
+      - /opt/arkon/workspace:/workspace
+    environment:
+      - WANTED_UID=10000
+      - WANTED_GID=10000
+      - HERMES_HOME=/home/hermeswebui/.hermes
+      - HERMES_WEBUI_HOST=0.0.0.0
+      - HERMES_WEBUI_PORT=8787
+      - HERMES_WEBUI_STATE_DIR=/home/hermeswebui/.hermes/webui
+      - HERMES_WEBUI_DEFAULT_WORKSPACE=/workspace

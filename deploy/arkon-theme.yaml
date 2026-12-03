@@ -1,0 +1,39 @@
+name: arkon
+label: ArKon
+description: ArKon server palette — deep navy with a sky-blue accent.
+
+palette:
+  background:
+    hex: "#070b14"
+    alpha: 1.0
+  midground:
+    hex: "#7dd3fc"
+    alpha: 1.0
+  foreground:
+    hex: "#ffffff"
+    alpha: 0.0
+  warmGlow: "rgba(56, 189, 248, 0.20)"
+  noiseOpacity: 0.5
+
+typography:
+  fontSans: "Inter, system-ui, -apple-system, Segoe UI, sans-serif"
+  fontMono: "JetBrains Mono, ui-monospace, SFMono-Regular, Consolas, monospace"
+  baseSize: "14px"
+  lineHeight: "1.55"
+  letterSpacing: "0"
+
+layout:
+  radius: "0.5rem"
+  density: comfortable
+
+customCSS: |
+  /* Replace the built-in product name in the mobile header. */
+  header p[class*="tracking-"] {
+    font-size: 0 !important;
+  }
+  header p[class*="tracking-"]::after {
+    content: "ArKon";
+    font-size: 0.95rem;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+  }
